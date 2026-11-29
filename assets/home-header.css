@@ -37,3 +37,8 @@
 .launch-home.home-auth-open .header{z-index:4}
 
 .launch-home #home-account-panel .protected-account-holder{margin:0 -8px}.launch-home #home-account-panel .protected-account-frame{display:block;width:100%;height:360px;max-height:58dvh;border:0;border-radius:8px;background:#101d2e}.launch-home #home-account-panel .protected-account-fallback{display:inline-block;font-size:12px;margin-top:8px}
+
+/* Reversible public-access hold: status text, not clickable navigation. */
+.launch-home .header nav .home-forum-hold,.launch-home .header nav .home-signup-link{display:inline-flex;align-items:center;color:#9da9bf;font:600 11px/1.4 system-ui;letter-spacing:0;white-space:normal;cursor:default}
+.launch-home #home-account-panel .account-actions [aria-disabled=true]{color:#a9b4c6;font-size:12px}
+@media(max-width:570px){.launch-home .header nav.home-account-nav>.home-signup-link{display:none}.launch-home .header nav.home-primary-nav>.home-forum-hold{font-size:10px;max-width:104px;text-align:right}}
