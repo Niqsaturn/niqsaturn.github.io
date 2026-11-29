@@ -1,4 +1,4 @@
-/* Adsterra reserved placements: inactive until approved publisher codes are supplied. */
+/* Adsterra approved website placements and advertising privacy controls. */
 .enroute-ad-slot{width:100%;box-sizing:border-box;max-width:1180px;margin:56px auto;padding:16px 26px 12px;border-top:1px solid rgba(201,217,250,.15);color:#8d9db7;clear:both}
 .enroute-ad-slot[hidden]{display:none!important}
 .enroute-ad-label{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;text-align:center;margin:0 0 14px;color:#9da9bb}
@@ -10,11 +10,6 @@
 @media(prefers-reduced-motion:reduce){.enroute-ad-slot{scroll-behavior:auto}}
 
 /* Manual display inventory and unobtrusive privacy controls. */
-.enroute-google-slot{max-width:970px;margin:64px auto 0;padding:16px 12px 12px}
-.google-ad-anchor{min-height:1px;margin:0 auto;width:min(100%,1180px)}
-.enroute-google-slot [data-google-mount]{width:100%;min-width:0;max-width:100%;overflow:hidden}
-.enroute-google-slot ins.adsbygoogle{display:block;width:100%;min-height:90px}
-ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
 .enroute-ad-consent[hidden]{display:none!important}
 .enroute-ad-consent{position:relative;z-index:2;max-width:1000px;margin:30px auto;padding:16px 20px;border:1px solid #7186a4;border-radius:10px;background:#142237;display:flex;align-items:center;justify-content:space-between;gap:18px;color:#e8edf8;font:14px/1.6 system-ui}
 .enroute-ad-consent strong{color:#f1d087;font-size:14px}.enroute-ad-consent p{margin:4px 0 0}.enroute-ad-consent a{text-decoration:underline}
@@ -22,4 +17,8 @@ ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
 .enroute-ad-consent button,.enroute-privacy-toggle{font:700 12px system-ui;min-height:40px;padding:9px 13px;border:1px solid #b4c3db;border-radius:6px;background:#1d2d45;color:#f6f6f3;cursor:pointer;white-space:nowrap}
 .enroute-ad-consent button:focus-visible,.enroute-privacy-toggle:focus-visible{outline:2px solid #f1d087;outline-offset:3px}
 .enroute-privacy-toggle{background:transparent;min-height:36px;font-size:10px}
-@media(max-width:650px){.enroute-google-slot{margin:40px auto 0;padding:12px 10px}.enroute-ad-consent{margin:24px 17px;flex-direction:column;align-items:stretch}.enroute-consent-actions button{flex:1}}
+@media(max-width:650px){
+/* Display the initial privacy choice near the page entry, not in the footer. */
+.enroute-ad-consent{box-sizing:border-box;width:calc(100% - 32px);margin:14px auto 8px;max-width:1100px;}
+.enroute-ad-consent .enroute-consent-actions{flex-shrink:0;}
+@media(max-width:650px){.enroute-ad-consent{margin:12px auto 6px;padding:12px 14px;gap:10px}.enroute-ad-consent .enroute-consent-actions{flex-shrink:1}}
