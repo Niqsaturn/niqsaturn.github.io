@@ -21,8 +21,9 @@
   const toggle=document.createElement('button');toggle.type='button';toggle.className='enroute-privacy-toggle';toggle.textContent='PRIVACY SETTINGS';
   footer.append(toggle);
   const panel=document.createElement('section');panel.className='enroute-ad-consent';panel.hidden=true;panel.setAttribute('aria-label','Advertising privacy');
-  panel.innerHTML='<div><strong>Advertising privacy</strong><p>Free access is supported by Adsterra advertising. Choose whether to allow third-party advertising cookies and data sharing. Active Royal Pass members remain ad-free. <a href="/privacy.html">Privacy policy</a></p></div><div class="enroute-consent-actions"><button type="button" data-ad-choice="deny">Decline third-party ads</button><button type="button" data-ad-choice="allow">Allow third-party cookies</button></div>';
-  footer.before(panel);
+  panel.innerHTML='<div><strong>Advertising privacy</strong><p>Free play is supported by advertising. Allow Adsterra advertising cookies or continue without them. Royal Pass members remain ad-free. <a href="/privacy.html">Privacy policy</a></p></div><div class="enroute-consent-actions"><button type="button" data-ad-choice="allow">Allow ads</button><button type="button" data-ad-choice="deny">Decline</button></div>';
+  const main=document.querySelector('main');
+  if(main)main.before(panel);else footer.before(panel);
   const open=()=>{panel.hidden=false;panel.scrollIntoView({block:'nearest'});panel.querySelector('button')?.focus({preventScroll:true});};
   toggle.addEventListener('click',()=>panel.hidden?open():panel.hidden=true);
   for(const button of panel.querySelectorAll('[data-ad-choice]'))button.addEventListener('click',()=>{
@@ -32,6 +33,7 @@
    location.reload();
   });
   try{if(permission===true&&navigator.globalPrivacyControl!==true&&!localStorage.getItem(CONSENT_KEY))panel.hidden=false;}catch{}
+  return panel;
  }
  const CLASSIC='https://bellnewyork.org/22/';
  const NATIVE='https://bellnewyork.org/21/be1a8a1c143387189d74d1320ee44168';
@@ -52,7 +54,7 @@
  let statusPromise=null;
  let checkedAt=0;
  let checkInFlight=false;
- let mountingEpoch=null;
+ let mountingEpoch=null,placementPending=false;
  const STATUS_INTERVAL=120000;
  let refreshInFlight=false,refreshAgain=false;
  // Invalidate all pending placements when the forum navigates away.
@@ -66,7 +68,7 @@
    const observer=new IntersectionObserver(entries=>{
     if(!entries.some(entry=>entry.isIntersecting))return;
     observer.disconnect();lazyObservers.delete(name);lazyReady.add(name);
-    if(permission===true)void show(onlyForum);
+    if(permission===true){if(mountingEpoch===visibilityEpoch)placementPending=true;else void show(onlyForum);}
    },{rootMargin:'450px 0px',threshold:0});
    lazyObservers.set(name,observer);observer.observe(anchor);
   }
@@ -221,13 +223,13 @@
    }
   }
   return true;
-  }finally{if(mountingEpoch===epoch)mountingEpoch=null;}
+  }finally{if(mountingEpoch===epoch){mountingEpoch=null;if(placementPending){placementPending=false;queueMicrotask(()=>{if(permission===true&&hasConsent()&&(isHome()||isOverview()))void show(isOverview());});}}}
  }
  function hide(){
   hideAdsterra();
  }
  function hideAdsterra(){
-  visibilityEpoch++;
+  visibilityEpoch++;placementPending=false;
   allZones().forEach(box=>{
    box.hidden=true;
    box.dataset.adsterraReady='false';
@@ -237,7 +239,7 @@
   });
  }
  window.EnRouteAdPlacements=Object.freeze({show,hide});
- void ensurePermission().then(()=>{addConsentControls();if(isHome())void show(false);});
+ void ensurePermission().then(()=>{addConsentControls();if(isHome()||isOverview())void show(isOverview());});
  async function refreshEntitlement(force=false){
   if(refreshInFlight||checkInFlight){if(force){refreshAgain=true;statusPromise?.finally(()=>{if(refreshAgain&&!refreshInFlight&&!checkInFlight){refreshAgain=false;void refreshEntitlement(true);}});}return;}
   if(document.hidden&&!force)return;
