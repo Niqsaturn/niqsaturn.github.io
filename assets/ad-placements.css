@@ -25,3 +25,12 @@
 .enroute-ad-slot--native-top{max-width:1100px;margin:16px auto 20px;padding:12px 8px 10px;border-top:0;border-bottom:1px solid rgba(201,217,250,.15)}
 .enroute-ad-slot--native-top .adsterra-slot-content{width:100%;max-width:728px;margin:0 auto}
 @media(max-width:650px){.enroute-ad-slot--native-top{margin:10px auto 16px;padding:8px 6px}}
+
+/* Wide-screen advertising rails leave mobile gameplay and controls unobstructed. */
+.enroute-ad-rail{display:none}
+@media(min-width:1200px){
+ .launch-home .enroute-trailer-layout{display:flex;align-items:center;justify-content:center;gap:16px;max-width:1440px;margin:0 auto;padding:0 12px;box-sizing:border-box}
+ .launch-home .enroute-trailer-layout .trailer{flex:1 1 auto;min-width:0;width:auto}
+ .launch-home .enroute-ad-rail:not([hidden]){display:block;flex:0 0 160px;width:160px;max-width:160px;padding:0;margin:0;border:0}
+ .launch-home .enroute-ad-rail .enroute-ad-label{font-size:9px;margin-bottom:8px}
+}
