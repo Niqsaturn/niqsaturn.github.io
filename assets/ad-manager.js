@@ -1,5 +1,5 @@
 /* En-Route public web placements, never loaded in the native game or credential pages.
- * Only publisher-supplied classic banners and native banner are allowed.
+ * Publisher-supplied display units for niqsaturn.github.io only.
  * No Popunder, Social Bar, Smartlink, autoplay or interstitial scripts.
  */
 (() => {
@@ -41,11 +41,13 @@
  const UNITS=Object.freeze({
   'home-native-banner':{native:true,width:Math.min(728,innerWidth-30),height:200},
   'home-after-trailer':{
-   desktop:{key:'fb798cb17bbebdd528f06289b3032e4f',width:728,height:90},
+   desktop:{key:'a0261380ef2e82bd8c4b5a434343b60e',width:468,height:60},
    mobile:{key:'4865dab6a42861a675c208bd9ca29990',width:320,height:50}},
   'home-after-download':{
-   desktop:{key:'a0261380ef2e82bd8c4b5a434343b60e',width:468,height:60},
+   desktop:{key:'0110caa50cdb0e60674a5e3e367fd539',width:300,height:250},
    mobile:{key:'0110caa50cdb0e60674a5e3e367fd539',width:300,height:250}},
+  'home-rail-300':{desktopOnly:true,desktop:{key:'055cf75d0cca3b64fcc9a8e4f45e3d9b',width:160,height:300}},
+  'home-rail-600':{desktopOnly:true,desktop:{key:'6671778357e4f203e4ff702410873e1d',width:160,height:600}},
   'forum-above-categories':{
    desktop:{key:'0110caa50cdb0e60674a5e3e367fd539',width:300,height:250},
    mobile:{key:'0110caa50cdb0e60674a5e3e367fd539',width:300,height:250}},
@@ -63,7 +65,7 @@
  const lazyReady=new Set(),lazyObservers=new Map();
  function nearPlacement(box,onlyForum){
   const name=box.dataset.adsterraZone;
-  const anchor=document.querySelector('[data-ad-lazy-anchor="'+name+'"]');
+  const anchor=document.querySelector('[data-ad-lazy-anchor="'+name+'"]')||(name.startsWith('home-rail-')?document.querySelector('#trailer'):null);
   if(!anchor||lazyReady.has(name)||typeof IntersectionObserver!=='function')return true;
   if(!lazyObservers.has(name)){
    const observer=new IntersectionObserver(entries=>{
@@ -115,7 +117,7 @@
   return statusPromise;
  }
  function eligible(box){
-  return !box.closest('form')&&box.querySelector('[data-adsterra-mount]')&&box.dataset.adsterraZone in UNITS;
+  return !box.closest('form')&&box.querySelector('[data-adsterra-mount]')&&Object.hasOwn(UNITS,box.dataset.adsterraZone);
  }
  function creativePresent(mount){
   return !!mount.querySelector('iframe,object,embed,img[src],video[src],a[href] img');
@@ -152,23 +154,40 @@
   const padding=s=>(parseFloat(s.paddingLeft)||0)+(parseFloat(s.paddingRight)||0);
   return Math.min(parent.clientWidth-padding(parentStyle),parseFloat(slotStyle.maxWidth)||Infinity)-padding(slotStyle);
  }
- async function mountClassic(box,unit,epoch){
+ // The classic publisher snippets are parser-inserted synchronous scripts.
+ // Each runs in its own sandboxed HTML document, not a dynamically appended
+ // top-level script (which browsers can prevent from using document.write).
+ // A frame's existence is not treated as evidence of a paid impression.
+ function mountClassic(box,unit,epoch){
   const mount=box.querySelector('[data-adsterra-mount]');
-  if(!mount||unit.width>placementWidth(box))return false;
-  mount.style.minHeight=unit.height+'px';
-  mount.style.maxWidth=unit.width+'px';
-  mount.style.margin='0 auto';
-  const setting=document.createElement('script');
-  setting.textContent='window.atOptions='+JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}})+';';
-  const script=document.createElement('script');
-  script.async=false;
-  script.src=CLASSIC+unit.key;
-  script.dataset.cfasync='false';
-  // A downloaded vendor script is not proof that an ad has filled.
-  // Keep the reserved slot only if it contains real creative media.
-  const filled=awaitCreative(box,mount,script,epoch);
-  mount.append(setting,script);
-  return filled;
+  if(!mount||unit.width>placementWidth(box))return Promise.resolve(false);
+  const frame=document.createElement('iframe');
+  frame.title='Advertisement';frame.width=String(unit.width);frame.height=String(unit.height);
+  frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.style.cssText='display:block;border:0;margin:0 auto;max-width:100%;';
+  mount.style.minHeight=unit.height+'px';mount.style.maxWidth=unit.width+'px';mount.style.margin='0 auto';
+  box.hidden=false;box.dataset.adsterraReady='loading';box.dataset.adsterraState='loading';
+  const options=JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}});
+  // Only constant publisher keys and numeric dimensions enter srcdoc.
+  frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>'+
+   '<script>const report=()=>{if(document.querySelector("iframe,object,embed,img[src],video[src]"))parent.postMessage("enroute-ad-media-present","https://niqsaturn.github.io")};new MutationObserver(report).observe(document.body,{childList:true,subtree:true});<\/script>'+
+   '<script>atOptions='+options+';<\/script><script data-cfasync="false" src="'+CLASSIC+unit.key+'"><\/script>'+
+   '<script>report();<\/script></body></html>';
+  return new Promise(resolve=>{
+   let settled=false;
+   function finish(present){
+    if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('message',onMessage);
+    if(epoch!==visibilityEpoch){resolve(false);return;}
+    box.dataset.adsterraReady=present?'true':'false';box.dataset.adsterraState=present?'filled':'no-fill';box.hidden=!present;
+    if(!present)mount.replaceChildren();resolve(present);
+   }
+   function onMessage(event){if(event.source===frame.contentWindow&&event.origin==='null'&&event.data==='enroute-ad-media-present')finish(true);}
+   const timer=setTimeout(()=>finish(false),20000);
+   window.addEventListener('message',onMessage);
+   frame.addEventListener('error',()=>finish(false),{once:true});
+   mount.append(frame);
+  });
  }
  async function mountNative(box,epoch){
   const mount=box.querySelector('[data-adsterra-mount]');
@@ -176,7 +195,7 @@
   mount.style.minHeight='200px';mount.style.maxWidth='728px';mount.style.margin='0 auto';
   const container=document.createElement('div');container.id=NATIVE_CONTAINER;
   const script=document.createElement('script');
-  script.async=true;script.dataset.cfasync='false';script.src=NATIVE;
+  script.async=true;script.fetchPriority='high';script.dataset.cfasync='false';script.src=NATIVE;
   const filled=awaitCreative(box,mount,script,epoch);
   // Keep the provider container present before the asynchronous loader runs.
   mount.append(container,script);
@@ -208,19 +227,19 @@
   for(const box of zones){
    if(!routeAllowed()||!hasConsent())return false;
    if(box.dataset.adsterraReady==='true'){box.hidden=false;continue;}
-   if(box.dataset.adsterraState==='no-fill'||!nearPlacement(box,onlyForum))continue;
+   if(['loading','no-fill'].includes(box.dataset.adsterraState))continue;
    const unit=UNITS[box.dataset.adsterraZone];
-   if(!unit)continue;
+   if(!unit||(unit.desktopOnly&&innerWidth<1200)||!nearPlacement(box,onlyForum))continue;
    if(unit.native){
     if(!onlyForum&&box.dataset.adsterraZone!=='home-native-banner')continue;
-    await mountNative(box,epoch);
+    void mountNative(box,epoch);
     if(!routeAllowed())return false;
     continue;
    }
    const preferred=innerWidth<720?unit.mobile:unit.desktop;
    const size=preferred&&preferred.width<=placementWidth(box)?preferred:unit.mobile&&unit.mobile.width<=placementWidth(box)?unit.mobile:null;
    if(size){
-    await mountClassic(box,size,epoch);
+    void mountClassic(box,size,epoch);
     if(!routeAllowed())return false;
    }
   }
