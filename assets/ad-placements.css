@@ -17,8 +17,11 @@
 .enroute-ad-consent button,.enroute-privacy-toggle{font:700 12px system-ui;min-height:40px;padding:9px 13px;border:1px solid #b4c3db;border-radius:6px;background:#1d2d45;color:#f6f6f3;cursor:pointer;white-space:nowrap}
 .enroute-ad-consent button:focus-visible,.enroute-privacy-toggle:focus-visible{outline:2px solid #f1d087;outline-offset:3px}
 .enroute-privacy-toggle{background:transparent;min-height:36px;font-size:10px}
-@media(max-width:650px){
 /* Display the initial privacy choice near the page entry, not in the footer. */
 .enroute-ad-consent{box-sizing:border-box;width:calc(100% - 32px);margin:14px auto 8px;max-width:1100px;}
 .enroute-ad-consent .enroute-consent-actions{flex-shrink:0;}
 @media(max-width:650px){.enroute-ad-consent{margin:12px auto 6px;padding:12px 14px;gap:10px}.enroute-ad-consent .enroute-consent-actions{flex-shrink:1}}
+
+.enroute-ad-slot--native-top{max-width:1100px;margin:16px auto 20px;padding:12px 8px 10px;border-top:0;border-bottom:1px solid rgba(201,217,250,.15)}
+.enroute-ad-slot--native-top .adsterra-slot-content{width:100%;max-width:728px;margin:0 auto}
+@media(max-width:650px){.enroute-ad-slot--native-top{margin:10px auto 16px;padding:8px 6px}}
