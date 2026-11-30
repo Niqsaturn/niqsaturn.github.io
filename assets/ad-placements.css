@@ -34,3 +34,5 @@
  .launch-home .enroute-ad-rail:not([hidden]){display:block;flex:0 0 160px;width:160px;max-width:160px;padding:0;margin:0;border:0}
  .launch-home .enroute-ad-rail .enroute-ad-label{font-size:9px;margin-bottom:8px}
 }
+
+.enroute-ad-delivery-notice{box-sizing:border-box;max-width:1100px;width:calc(100% - 32px);margin:12px auto 0;padding:10px 14px;border:1px solid rgba(201,217,250,.22);border-radius:8px;color:#b6c5db;font:13px/1.5 system-ui;text-align:center}.enroute-ad-delivery-notice[hidden]{display:none!important}
