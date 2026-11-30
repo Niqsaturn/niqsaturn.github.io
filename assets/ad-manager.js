@@ -39,6 +39,7 @@
  const NATIVE='https://bellnewyork.org/21/be1a8a1c143387189d74d1320ee44168';
  const NATIVE_CONTAINER='container-be1a8a1c143387189d74d1320ee44168';
  const UNITS=Object.freeze({
+  'home-native-banner':{native:true,width:Math.min(728,innerWidth-30),height:200},
   'home-after-trailer':{
    desktop:{key:'fb798cb17bbebdd528f06289b3032e4f',width:728,height:90},
    mobile:{key:'4865dab6a42861a675c208bd9ca29990',width:320,height:50}},
@@ -128,7 +129,7 @@
    const observer=new MutationObserver(()=>{
     if(creativePresent(mount))finish(true);
    });
-   const timeout=setTimeout(()=>finish(false),9500);
+   const timeout=setTimeout(()=>finish(false),15000);
    function finish(filled){
     if(settled)return;
     settled=true;clearTimeout(timeout);observer.disconnect();
@@ -172,11 +173,12 @@
  async function mountNative(box,epoch){
   const mount=box.querySelector('[data-adsterra-mount]');
   if(!mount)return false;
-  mount.style.minHeight='200px';
+  mount.style.minHeight='200px';mount.style.maxWidth='728px';mount.style.margin='0 auto';
   const container=document.createElement('div');container.id=NATIVE_CONTAINER;
   const script=document.createElement('script');
   script.async=true;script.dataset.cfasync='false';script.src=NATIVE;
   const filled=awaitCreative(box,mount,script,epoch);
+  // Keep the provider container present before the asynchronous loader runs.
   mount.append(container,script);
   return filled;
  }
@@ -210,7 +212,7 @@
    const unit=UNITS[box.dataset.adsterraZone];
    if(!unit)continue;
    if(unit.native){
-    if(!onlyForum)continue;
+    if(!onlyForum&&box.dataset.adsterraZone!=='home-native-banner')continue;
     await mountNative(box,epoch);
     if(!routeAllowed())return false;
     continue;
