@@ -1,6 +1,6 @@
 /* En-Route public web placements, never loaded in the native game or credential pages.
  * Publisher-supplied display units for niqsaturn.github.io only.
- * No Popunder, Social Bar, Smartlink, autoplay or interstitial scripts.
+ * Optional labeled Smartlink, no automatic popunders, social bar, autoplay or interstitials.
  */
 (() => {
  'use strict';
@@ -14,7 +14,13 @@
  function hasConsent(){try{return navigator.globalPrivacyControl!==true&&localStorage.getItem(CONSENT_KEY)==='allow';}catch{return false;}}
  function isHome(){return location.pathname==='/'||location.pathname==='/index.html';}
  function isOverview(){return location.pathname==='/forum/'&&!location.search&&!!document.querySelector('.forum-category-grid');}
- let deliveryNotice=null;
+ let deliveryNotice=null,sponsorLink=null;
+ function setSponsorVisible(visible){
+  if(!sponsorLink)return;
+  sponsorLink.hidden=!visible;
+  if(visible)sponsorLink.href='https://ardance.org/4/96690547e7ef91f0eae1db7477059bde';
+  else sponsorLink.removeAttribute('href');
+ }
  function updateDeliveryNotice(){
   if(!deliveryNotice)return;
   const failed=allZones().filter(b=>b.dataset.adsterraState==='no-fill');
@@ -27,6 +33,13 @@
   if(!footer)return;
   const toggle=document.createElement('button');toggle.type='button';toggle.className='enroute-privacy-toggle';toggle.textContent='PRIVACY SETTINGS';
   footer.append(toggle);
+  if(isHome()){
+   sponsorLink=document.createElement('a');sponsorLink.className='enroute-sponsor-link';sponsorLink.hidden=true;
+   sponsorLink.textContent='Advertisement · Sponsored offer (external site)';
+   sponsorLink.target='_blank';sponsorLink.rel='sponsored noopener noreferrer';
+   sponsorLink.addEventListener('click',e=>{if(permission!==true||!hasConsent()||!isHome())e.preventDefault();});
+   footer.append(sponsorLink);
+  }
   const panel=document.createElement('section');panel.className='enroute-ad-consent';panel.hidden=true;panel.setAttribute('aria-label','Advertising privacy');
   panel.innerHTML='<div><strong>Advertising privacy</strong><p>Free play is supported by advertising. Allow Adsterra advertising cookies or continue without them. Royal Pass members remain ad-free. <a href="/privacy.html">Privacy policy</a></p></div><div class="enroute-consent-actions"><button type="button" data-ad-choice="allow">Allow ads</button><button type="button" data-ad-choice="deny">Decline</button></div>';
   const main=document.querySelector('main');
@@ -233,6 +246,7 @@
   }
   if(!routeAllowed())return false;
   if(!hasConsent())return false;
+  setSponsorVisible(!onlyForum&&isHome());
   const zones=allZones().filter(eligible);
   for(const box of zones){
    if(!routeAllowed()||!hasConsent())return false;
@@ -260,7 +274,7 @@
   hideAdsterra();
  }
  function hideAdsterra(){
-  visibilityEpoch++;placementPending=false;
+  visibilityEpoch++;placementPending=false;setSponsorVisible(false);
   allZones().forEach(box=>{
    box.hidden=true;
    box.dataset.adsterraReady='false';
