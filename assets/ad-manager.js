@@ -14,18 +14,12 @@
  function hasConsent(){try{return navigator.globalPrivacyControl!==true&&localStorage.getItem(CONSENT_KEY)==='allow';}catch{return false;}}
  function isHome(){return location.pathname==='/'||location.pathname==='/index.html';}
  function isOverview(){return location.pathname==='/forum/'&&!location.search&&!!document.querySelector('.forum-category-grid');}
- let deliveryNotice=null,sponsorLink=null;
+ let sponsorLink=null;
  function setSponsorVisible(visible){
   if(!sponsorLink)return;
   sponsorLink.hidden=!visible;
   if(visible)sponsorLink.href='https://ardance.org/4/96690547e7ef91f0eae1db7477059bde';
   else sponsorLink.removeAttribute('href');
- }
- function updateDeliveryNotice(){
-  if(!deliveryNotice)return;
-  const failed=allZones().filter(b=>b.dataset.adsterraState==='no-fill');
-  const allowed=permission===true&&hasConsent()&&(isHome()||isOverview());
-  deliveryNotice.hidden=!allowed||failed.length===0;
  }
  function addConsentControls(){
   if(!isHome()&&!location.pathname.startsWith('/forum/'))return;
@@ -44,9 +38,6 @@
   panel.innerHTML='<div><strong>Advertising privacy</strong><p>Free play is supported by advertising. Allow Adsterra advertising cookies or continue without them. Royal Pass members remain ad-free. <a href="/privacy.html">Privacy policy</a></p></div><div class="enroute-consent-actions"><button type="button" data-ad-choice="allow">Allow ads</button><button type="button" data-ad-choice="deny">Decline</button></div>';
   const main=document.querySelector('main');
   if(main)main.before(panel);else footer.before(panel);
-  deliveryNotice=document.createElement('p');deliveryNotice.className='enroute-ad-delivery-notice';deliveryNotice.hidden=true;deliveryNotice.setAttribute('role','status');
-  deliveryNotice.textContent='Some advertisements could not load. Ads support free play. If you use a content blocker, you may choose to allow advertising on this site. An unavailable ad does not always mean a blocker is active.';
-  panel.after(deliveryNotice);
   const open=()=>{panel.hidden=false;panel.scrollIntoView({block:'nearest'});panel.querySelector('button')?.focus({preventScroll:true});};
   toggle.addEventListener('click',()=>panel.hidden?open():panel.hidden=true);
   for(const button of panel.querySelectorAll('[data-ad-choice]'))button.addEventListener('click',()=>{
@@ -163,7 +154,7 @@
     box.dataset.adsterraState=filled?'filled':'no-fill';
     box.hidden=!filled;
     if(!filled)mount.replaceChildren();
-    updateDeliveryNotice();resolve(filled);
+    resolve(filled);
    }
    observer.observe(mount,{childList:true,subtree:true});
    script.onerror=()=>finish(false);
@@ -203,7 +194,7 @@
     if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('message',onMessage);
     if(epoch!==visibilityEpoch){resolve(false);return;}
     box.dataset.adsterraReady=present?'true':'false';box.dataset.adsterraState=present?'filled':'no-fill';box.hidden=!present;
-    if(!present)mount.replaceChildren();updateDeliveryNotice();resolve(present);
+    if(!present)mount.replaceChildren();resolve(present);
    }
    function onMessage(event){if(event.source===frame.contentWindow&&event.origin==='null'&&event.data==='enroute-ad-media-present')finish(true);}
    const timer=setTimeout(()=>finish(false),20000);
@@ -282,7 +273,7 @@
    const mount=box.querySelector('[data-adsterra-mount]');
    if(mount)mount.replaceChildren();
   });
-  updateDeliveryNotice();
+  
  }
  window.EnRouteAdPlacements=Object.freeze({show,hide});
  void ensurePermission().then(()=>{addConsentControls();if(isHome()||isOverview())void show(isOverview());});
