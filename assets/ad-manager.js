@@ -1,8 +1,9 @@
 /* En-Route public web placements, never loaded in the native game or credential pages.
  * Publisher-supplied display units for niqsaturn.github.io only.
- * Free visitors always see ads; only Royal Pass removes them. Visitors choose about cookies, not about ads:
- * without cookies (or with a browser privacy signal) and where the network has nothing, our own ads and a
- * plain labelled Adsterra link fill the place. No automatic popunders, social bar, autoplay or interstitials.
+ * Free visitors always see ads; only Royal Pass removes them. Visitors choose about cookies, not about ads.
+ * Where the law wants a yes first (Europe, Brazil, Canada, Korea and a few more), Adsterra waits for it.
+ * Elsewhere it runs at once, says so, and can be turned off. A browser privacy signal always counts as no.
+ * Our own ad stands in every place from the first moment and only leaves when a network ad is really there.
  */
 (() => {
  'use strict';
@@ -13,7 +14,12 @@
  const DISPLAY='enroute-account-display-v1';
  function clearInvalidReceipt(){try{localStorage.removeItem(KEY);if(!(Number(localStorage.getItem('enroute-web-session-until-v1'))>Date.now()))localStorage.removeItem(DISPLAY);}catch{}window.dispatchEvent(new Event('enroute-account-display-changed'));}
  const CONSENT_KEY='enroute-ads-consent-v1';
- function hasConsent(){try{return navigator.globalPrivacyControl!==true&&localStorage.getItem(CONSENT_KEY)==='allow';}catch{return false;}}
+ // Where to ask first is told by the clock of the device; nothing is looked up and nothing is sent. An unknown clock is asked.
+ const ASK_FIRST=/^(Europe|Arctic|Brazil|Canada)\/|^Atlantic\/(Azores|Canary|Fa(e)?roe|Madeira|Reykjavik)$|^Asia\/(Nicosia|Famagusta|Seoul|Istanbul)$|^Indian\/(Reunion|Mayotte)$|^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Belem|Cuiaba|Campo_Grande|Maceio|Araguaina|Porto_Velho|Boa_Vista|Rio_Branco|Noronha|Santarem|Eirunepe|Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Iqaluit|Whitehorse|Yellowknife|Thunder_Bay|Nipigon|Rainy_River|Cayenne|Guadeloupe|Martinique|Marigot|St_Barthelemy|Miquelon)$/;
+ const askFirst=(()=>{try{const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';return !zone.includes('/')||zone.startsWith('Etc/')||ASK_FIRST.test(zone);}catch{return true;}})();
+ const signalled=()=>navigator.globalPrivacyControl===true;
+ function choice(){try{return localStorage.getItem(CONSENT_KEY);}catch{return 'deny';}}
+ function hasConsent(){const said=choice();return !signalled()&&(said==='allow'||said===null&&!askFirst);}
  const PAGES=new Set(['/','/index.html','/en-route/','/en-route/index.html','/yokai-si/','/yokai-si/index.html']);
  function isHome(){return PAGES.has(location.pathname);}
  function isOverview(){return location.pathname==='/forum/'&&!location.search&&!!document.querySelector('.forum-category-grid');}
@@ -29,7 +35,7 @@
   if(!isHome()&&!location.pathname.startsWith('/forum/'))return;
   const footer=document.querySelector('footer');
   if(!footer)return;
-  const toggle=document.createElement('button');toggle.type='button';toggle.className='enroute-privacy-toggle';toggle.textContent='AD COOKIES';
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='enroute-privacy-toggle';toggle.textContent='Ad cookies';
   footer.append(toggle);
   if(isHome()){
    sponsorLink=document.createElement('a');sponsorLink.className='enroute-sponsor-link';sponsorLink.hidden=true;
@@ -39,18 +45,19 @@
    footer.append(sponsorLink);
   }
   const panel=document.createElement('section');panel.className='enroute-ad-consent';panel.hidden=true;panel.setAttribute('aria-label','Ad cookies');
-  panel.innerHTML='<div><strong>Ads keep our games free</strong><p>May our advertising partner Adsterra use cookies for them? You will see ads either way. <a href="/privacy.html">Privacy policy</a></p></div><div class="enroute-consent-actions"><button type="button" data-ad-choice="allow">Allow cookies</button><button type="button" data-ad-choice="deny">Ads without cookies</button></div>';
+  panel.innerHTML='<p><strong>Ads keep this free.</strong> '+(askFirst?'May Adsterra use cookies for them?':'Adsterra may use cookies for them.')+' <a href="/privacy.html#ads">Privacy</a></p><div class="enroute-consent-actions"><button type="button" data-ad-choice="allow">'+(askFirst?'Allow cookies':'OK')+'</button><button type="button" data-ad-choice="deny">No ad cookies</button></div>';
   const main=document.querySelector('main');
-  if(main)main.before(panel);else footer.before(panel);
+  if(isHome())document.body.append(panel);else if(main)main.before(panel);else footer.before(panel);
   const open=()=>{panel.hidden=false;panel.scrollIntoView({block:'nearest'});panel.querySelector('button')?.focus({preventScroll:true});};
   toggle.addEventListener('click',()=>panel.hidden?open():panel.hidden=true);
   for(const button of panel.querySelectorAll('[data-ad-choice]'))button.addEventListener('click',()=>{
+   const before=hasConsent();
    try{localStorage.setItem(CONSENT_KEY,button.dataset.adChoice);}catch{return;}
-   panel.hidden=true;
+   panel.hidden=true;if(before===hasConsent())return;
    // User-directed reload clears previously executed third-party scripts.
    location.reload();
   });
-  try{if(permission===true&&navigator.globalPrivacyControl!==true&&!localStorage.getItem(CONSENT_KEY))panel.hidden=false;}catch{}
+  if(permission===true&&!signalled()&&choice()===null)panel.hidden=false;
   return panel;
  }
  const CLASSIC='https://bellnewyork.org/22/';
@@ -109,10 +116,11 @@
  let turn=Math.floor(Math.random()*OWN.length);
  function fill(box){
   const mount=box.querySelector('[data-adsterra-mount]');if(!mount||permission!==true)return false;
+  if(mount.querySelector('.stand-in'))return true;
   const rail=box.dataset.adsterraZone.startsWith('home-rail-');
   box.hidden=false;const room=placementWidth(box),tall=box.dataset.adsterraZone==='home-after-download'||box.dataset.adsterraZone==='forum-above-categories';
   const size=rail?null:OWN_SIZES.find(([w,h])=>w<=room&&(tall?h===250:h<=90));
-  const link=document.createElement('a');link.target='_blank';mount.style.cssText='margin:0 auto;';
+  const link=document.createElement('a');link.target='_blank';
   if(size&&(tall||turn%3!==2)){
    const [id,text,page]=OWN[turn++%OWN.length],img=document.createElement('img');
    img.src='/assets/own-ads/'+id+'-'+size[0]+'x'+size[1]+'.webp';img.width=size[0];img.height=size[1];img.alt=text;
@@ -121,7 +129,7 @@
    turn++;link.className='sponsor-card'+(rail?' rail':'');link.rel='sponsored noopener noreferrer';link.referrerPolicy='strict-origin-when-cross-origin';link.href=SMARTLINK;
    const b=document.createElement('b'),i=document.createElement('span');b.textContent='Sponsored offer';i.textContent='View offer';link.append(b,i);
   }
-  mount.replaceChildren(link);box.dataset.adsterraReady='true';box.dataset.adsterraState='own';return true;
+  link.classList.add('stand-in');mount.append(link);box.dataset.adsterraReady='true';box.dataset.adsterraState='own';return true;
  }
  async function mayShowAds(){
   let receipt=null;
@@ -163,33 +171,28 @@
  function eligible(box){
   return !box.closest('form')&&box.querySelector('[data-adsterra-mount]')&&Object.hasOwn(UNITS,box.dataset.adsterraZone);
  }
- function creativePresent(mount){
-  return !!mount.querySelector('iframe,object,embed,img[src],video[src],a[href] img');
+ // Adsterra's native block draws its pictures as backgrounds of plain boxes, its banners as frames. Both count.
+ function creativePresent(area){
+  if(!area.querySelector('iframe,object,embed,img[src],video[src],[class*="__bn"]'))return false;
+  return area.getBoundingClientRect().height>30;
  }
- function awaitCreative(box,mount,script,epoch){
-  box.hidden=false;
-  box.dataset.adsterraReady='loading';
-  box.dataset.adsterraState='loading';
+ function takeOver(box,area,started,epoch){
   return new Promise(resolve=>{
    let settled=false;
-   const observer=new MutationObserver(()=>{
-    if(creativePresent(mount))finish(true);
-   });
-   const timeout=setTimeout(()=>finish(false),15000);
+   const look=()=>{if(creativePresent(area))finish(true);};
+   const observer=new MutationObserver(look),again=setInterval(look,700),timeout=setTimeout(()=>finish(creativePresent(area)),15000);
    function finish(filled){
-    if(settled)return;
-    settled=true;clearTimeout(timeout);observer.disconnect();
+    if(settled)return;settled=true;clearTimeout(timeout);clearInterval(again);observer.disconnect();
     if(epoch!==visibilityEpoch){resolve(false);return;}
-    box.dataset.adsterraReady=filled?'true':'false';
-    box.dataset.adsterraState=filled?'filled':'no-fill';
-    if(!filled)fill(box);
-    resolve(filled);
+    if(filled){box.querySelector('.stand-in')?.remove();box.dataset.adsterraState='filled';}
+    else{area.remove();box.dataset.adsterraState='own';}
+    box.dataset.adsterraReady='true';resolve(filled);
    }
-   observer.observe(mount,{childList:true,subtree:true});
-   script.onerror=()=>finish(false);
-   script.onload=()=>{if(creativePresent(mount))finish(true);};
-   if(creativePresent(mount))finish(true);
+   observer.observe(area,{childList:true,subtree:true});started.catch(()=>finish(false));look();
   });
+ }
+ function vendor(area,src,setup){
+  return new Promise((done,fail)=>{const script=document.createElement('script');script.dataset.cfasync='false';script.async=!setup;setup?.();script.src=src;script.onload=()=>done();script.onerror=()=>fail(new Error('ad script'));area.append(script);});
  }
  function placementWidth(box){
   const parent=box.parentElement;if(!parent)return 0;
@@ -197,52 +200,21 @@
   const padding=s=>(parseFloat(s.paddingLeft)||0)+(parseFloat(s.paddingRight)||0);
   return Math.min(parent.clientWidth-padding(parentStyle),parseFloat(slotStyle.maxWidth)||Infinity)-padding(slotStyle);
  }
- // The classic publisher snippets are parser-inserted synchronous scripts.
- // Each runs in its own sandboxed HTML document, not a dynamically appended
- // top-level script (which browsers can prevent from using document.write).
- // A frame's existence is not treated as evidence of a paid impression.
+ // Fixed sizes stand directly in the page, as the publisher terms ask. They share one global options object, so one after the other.
+ let line=Promise.resolve();
  function mountClassic(box,unit,epoch){
   const mount=box.querySelector('[data-adsterra-mount]');
-  if(!mount||unit.width>placementWidth(box))return Promise.resolve(false);
-  const frame=document.createElement('iframe');
-  frame.title='Advertisement';frame.width=String(unit.width);frame.height=String(unit.height);
-  frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
-  frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.style.cssText='display:block;border:0;margin:0 auto;max-width:100%;';
-  mount.style.minHeight=unit.height+'px';mount.style.maxWidth=unit.width+'px';mount.style.margin='0 auto';
-  box.hidden=false;box.dataset.adsterraReady='loading';box.dataset.adsterraState='loading';
-  const options=JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}});
-  // Only constant publisher keys and numeric dimensions enter srcdoc.
-  frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>'+
-   '<script>const report=()=>{if(document.querySelector("iframe,object,embed,img[src],video[src]"))parent.postMessage("enroute-ad-media-present","'+location.origin+'")};new MutationObserver(report).observe(document.body,{childList:true,subtree:true});<\/script>'+
-   '<script>atOptions='+options+';<\/script><script data-cfasync="false" src="'+CLASSIC+unit.key+'"><\/script>'+
-   '<script>report();<\/script></body></html>';
-  return new Promise(resolve=>{
-   let settled=false;
-   function finish(present){
-    if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('message',onMessage);
-    if(epoch!==visibilityEpoch){resolve(false);return;}
-    box.dataset.adsterraReady=present?'true':'false';box.dataset.adsterraState=present?'filled':'no-fill';
-    if(!present)fill(box);resolve(present);
-   }
-   function onMessage(event){if(event.source===frame.contentWindow&&event.origin==='null'&&event.data==='enroute-ad-media-present')finish(true);}
-   const timer=setTimeout(()=>finish(false),20000);
-   window.addEventListener('message',onMessage);
-   frame.addEventListener('error',()=>finish(false),{once:true});
-   mount.append(frame);
-  });
+  if(!mount||unit.width>placementWidth(box))return false;
+  const area=document.createElement('div');area.className='network-ad';area.style.maxWidth=unit.width+'px';mount.prepend(area);
+  const started=line.then(()=>epoch===visibilityEpoch?vendor(area,CLASSIC+unit.key,()=>{window.atOptions={key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}};}):undefined);
+  line=started.catch(()=>{});
+  return takeOver(box,area,started,epoch);
  }
- async function mountNative(box,epoch){
-  const mount=box.querySelector('[data-adsterra-mount]');
-  if(!mount)return false;
-  mount.style.minHeight='200px';mount.style.maxWidth='728px';mount.style.margin='0 auto';
-  const container=document.createElement('div');container.id=NATIVE_CONTAINER;
-  const script=document.createElement('script');
-  script.async=true;script.fetchPriority='high';script.dataset.cfasync='false';script.src=NATIVE;
-  const filled=awaitCreative(box,mount,script,epoch);
-  // Keep the provider container present before the asynchronous loader runs.
-  mount.append(container,script);
-  return filled;
+ function mountNative(box,epoch){
+  const mount=box.querySelector('[data-adsterra-mount]');if(!mount)return false;
+  const area=document.createElement('div'),container=document.createElement('div');area.className='network-ad native';container.id=NATIVE_CONTAINER;
+  area.append(container);mount.prepend(area);
+  return takeOver(box,area,vendor(area,NATIVE),epoch);
  }
  async function show(onlyForum=false){
   const epoch=visibilityEpoch;
@@ -270,12 +242,11 @@
   for(const box of zones){
    if(!routeAllowed())return false;
    if(box.dataset.adsterraReady==='true'){box.hidden=false;continue;}
-   if(['loading','no-fill'].includes(box.dataset.adsterraState))continue;
    const unit=UNITS[box.dataset.adsterraZone];
    if(!unit||(unit.desktopOnly&&innerWidth<1200)||!nearPlacement(box,onlyForum))continue;
-   if(!hasConsent()){fill(box);continue;}
+   fill(box);if(!hasConsent())continue;
    if(unit.native){
-    if(!onlyForum&&box.dataset.adsterraZone!=='home-native-banner')continue;
+    if(!onlyForum&&box.dataset.adsterraZone!=='home-native-banner'||document.getElementById(NATIVE_CONTAINER))continue;
     void mountNative(box,epoch);
     if(!routeAllowed())return false;
     continue;
@@ -285,7 +256,7 @@
    if(size){
     void mountClassic(box,size,epoch);
     if(!routeAllowed())return false;
-   }else fill(box);
+   }
   }
   return true;
   }finally{if(mountingEpoch===epoch){mountingEpoch=null;if(placementPending){placementPending=false;queueMicrotask(()=>{if(permission===true&&(isHome()||isOverview()))void show(isOverview());});}}}

@@ -33,6 +33,11 @@
  trigger.addEventListener('click',event=>{event.preventDefault();close();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}});
  const robots=document.querySelector('meta[name=robots]');if(robots)robots.content='noindex,follow';
+ // While the account server is away the panel says so in words. Remove data-accounts from the page to open sign-in again.
+ if(document.body.dataset.accounts==='closed'){
+  for(const el of panel.querySelectorAll('#member-auth-form,#member-result,.account-actions,#reset-section'))el.remove();
+  focusFirst();return;
+ }
  if(query.get('forgot')!=='1'&&query.get('legacy')!=='1'&&window.EnRouteProtected){
   for(const el of panel.querySelectorAll('#member-auth-form,#member-result,.account-actions,#reset-section'))el.remove();
   const holder=document.createElement('div');holder.className='protected-account-holder';

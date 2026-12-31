@@ -30,15 +30,11 @@ h2{font:600 clamp(30px,3.6vw,46px)/1.08 "Segoe UI Variable Display","Segoe UI","
  .door.blue span{border-color:#5b6bff}
  .door:hover{background:radial-gradient(#ff5a5a55,#ff5a5a00 70%)}.door.blue:hover{background:radial-gradient(#5b6bff77,#5b6bff00 70%)}
 }
-.game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,84px);padding:clamp(36px,6vw,90px) max(4vw,18px)}
-.game.blue{background:linear-gradient(100deg,#0f2b56,#0a1a36)}
-.game.red{background:linear-gradient(260deg,#7a1518,#2a090c);grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.game.red .art{order:2}
-.art img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 46%;box-shadow:0 18px 50px #0007}
-.game h2{margin-bottom:16px}.game p{max-width:34em;font-size:18px}.game .state{margin:14px 0 24px;color:#ffe0a0;font-weight:550}
 .jotun .enroute-ad-slot,.yokai .enroute-ad-slot{margin:0 auto;padding:26px 18px;border:0;max-width:1100px}
 .news{padding:clamp(40px,6vw,84px) max(4vw,18px)}
-#newsList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px clamp(24px,4vw,64px);margin-top:30px}
-.news h3{font-size:20px;line-height:1.25;color:#f4fafe;margin:3px 0 6px}.news .from{color:#93cbb0;font-size:15px}
+#newsList{margin-top:26px;border-top:1px solid #ffffff24}
+#newsList article{display:grid;grid-template-columns:210px minmax(0,.8fr) minmax(0,1.2fr);gap:4px 36px;padding:17px 0;border-bottom:1px solid #ffffff24;align-items:baseline}
+.news h3{font-size:19px;line-height:1.3;color:#f4fafe;margin:0}.news .from{color:#93cbb0;font-size:15px}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:26px max(4vw,18px) 34px;background:#07101b;color:#a9bccb;font-size:15px}.foot a{padding:8px 0}
 .yokai{background:#170608;color:#f3e2c8}
 .yokai .word svg{opacity:.92}
@@ -52,10 +48,9 @@ h2{font:600 clamp(30px,3.6vw,46px)/1.08 "Segoe UI Variable Display","Segoe UI","
 .go.big{margin-top:24px;min-height:60px;padding:14px 32px;font-size:20px;background:#d62a2a;color:#fff}.go.big:hover{background:#ee3d38}
 .how{padding:clamp(30px,5vw,64px) max(4vw,18px);max-width:1100px;margin:0 auto}
 .yokai h2{color:#ffeccb;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif}
-.how ol{margin:24px 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(20px,3vw,46px)}
+.how ol{margin:26px 0 38px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(20px,3vw,46px)}
 .how li b{display:block;font-size:20px;color:#ffd894;margin-bottom:6px}
 .how>p{color:#e2c8a4;max-width:46em}
-.jotun .enroute-ad-consent,.yokai .enroute-ad-consent{position:fixed;left:16px;right:16px;bottom:14px;z-index:8;width:auto;margin:0 auto;box-shadow:0 10px 40px #000b}
 @media(max-width:760px){
  .top nav a:nth-child(n+3){display:none}
  .hero picture img{height:auto;aspect-ratio:756/768;min-height:0;object-position:50% 0}
@@ -65,10 +60,68 @@ h2{font:600 clamp(30px,3.6vw,46px)/1.08 "Segoe UI Variable Display","Segoe UI","
  .moon>img{height:auto;min-height:0;aspect-ratio:1/1;object-position:52% 60%}
  .moon::after{inset:0 0 auto;height:100vw;background:linear-gradient(#17060800 70%,#170608)}
  .moon .say{position:relative;z-index:2;margin-top:-56px}
- .game,.game.red{grid-template-columns:minmax(0,1fr)}.game.red .art{order:0}
- #newsList,.how ol{grid-template-columns:minmax(0,1fr)}
+ #newsList article,.how ol{grid-template-columns:minmax(0,1fr)}
  .act .go{flex:1 1 auto;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 @media(max-width:760px){.moon .say{left:auto;top:auto;width:100%;transform:none;padding-inline:18px}.moon .go{max-width:100%;text-align:center;justify-content:center}}
+
+/* Scenes: the game fills the width, the words stand on a plain band below it. */
+.film{position:relative;overflow:hidden;background:#05070c}
+.film video,.film img{display:block;width:100%;height:auto;object-fit:cover}
+.film-stop{position:absolute;right:max(1.4vw,10px);top:max(1.4vw,10px);min-height:40px;padding:8px 14px;border:0;background:#05070cb8;color:#fff;font:500 14px/1.2 "Segoe UI",sans-serif;cursor:pointer;opacity:.75}.film-stop:hover,.film-stop:focus-visible{opacity:1}
+.bill{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;align-items:center;gap:18px clamp(24px,4vw,70px);padding:clamp(24px,3vw,42px) max(4vw,18px) clamp(30px,3.6vw,52px)}
+.bill h2{font-size:clamp(32px,4vw,54px)}.bill p{max-width:36em;font-size:18px}.bill .act{flex-direction:column;align-items:stretch;gap:10px}.bill .act .go{justify-content:center}.bill .act span{font-size:14px;opacity:.85;text-align:center}
+.card.yk{background:linear-gradient(#0b1230,#3a0d10 70%,#260709)}.card.yk .film video{max-height:74vh;aspect-ratio:8/3}
+.card.yk h2{font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;color:#ffeccb}
+.card.er{background:linear-gradient(100deg,#0b2348,#1c0c3a 62%,#35104a)}.card.er .film img{max-height:78vh;object-position:50% 40%}
+.card.er h2{color:#fff0c8}
+.jotun .go.ice{background:#ffffff1c;color:#fff}.jotun .go.ice:hover{background:#ffffff33}
+.say .small,.bill .small,.last .small{font-size:15px;opacity:.86}.hero .say .small{font-size:15px;margin:14px 0 0}
+.program{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:clamp(24px,5vw,80px);padding:clamp(44px,6vw,92px) max(4vw,18px);overflow:hidden}
+.say2 h2{margin-bottom:18px}.say2 p{max-width:32em;font-size:18px;margin-bottom:14px}.say2 .act{margin:24px 0 18px}
+.shots{position:relative;padding:0 0 16% 0}.shots img{width:84%;box-shadow:0 22px 60px #000a}.shots img+img{position:absolute;right:-4%;bottom:0;width:66%}
+details{max-width:46em;overflow-wrap:anywhere}summary{cursor:pointer;min-height:40px;padding:8px 0;font-weight:550}details p{font-size:16px;margin:8px 0}code{font:14px/1.5 Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
+
+.yokai{background:#12060a}
+.moon .small a{padding:8px 0}
+.yokai .card.yk{background:linear-gradient(#0b1230,#12060a 82%)}
+.yokai .card.yk .bill{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:start}
+.world{padding:clamp(30px,4vw,60px) 0 0}.world h2{padding:0 max(4vw,18px) 24px}
+.places{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.places figure{position:relative;margin:0;grid-column:span 2;overflow:hidden;background:#05070c}.places figure.wide{grid-column:span 4}.places img{width:100%;height:100%;object-fit:cover}
+.places .wide,.places .tall{height:clamp(300px,37vw,620px)}.places .tall img{object-position:62% 50%}.places figure:not(.wide):not(.tall){aspect-ratio:16/11}
+.places figcaption{position:absolute;inset:auto 0 0;padding:58px 20px 15px;background:linear-gradient(#05070c00,#05070ce8);font-size:16px;line-height:1.35;color:#eadfd2}.places figcaption b{display:block;font:400 23px/1.25 "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;color:#ffeccb}
+.places .wide figcaption b{font-size:34px}
+.ride{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;background:#2b2a16}.ride .say2{padding:34px max(4vw,18px) 34px clamp(24px,4vw,64px)}
+.how{max-width:1240px}.how dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(24px,5vw,80px);margin:0 0 26px;padding:28px 0;border-block:1px solid #ffffff24}.how dt{font-weight:650;color:#ffd894}.how dd{margin:3px 0 0;color:#e2c8a4}
+
+/* En-Route: board blue, gold and the red of a threatened square. */
+.route{background:#071126;color:#dfe8f7}.route:before{display:none}
+.route h1,.route h2,.route h3{letter-spacing:0;text-wrap:balance}
+.route h1{font:400 clamp(38px,5.2vw,78px)/1 Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif;color:#fff0c8;letter-spacing:.01em}
+.route h2{font:400 clamp(32px,4vw,56px)/1.05 Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif;color:#fff0c8;letter-spacing:.01em}
+.route h3{font:400 clamp(28px,3vw,42px)/1.05 Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif;color:#ffd98a;margin:0 0 14px}
+.versus{background:linear-gradient(100deg,#0b2348,#1c0c3a 62%,#35104a)}.versus img{display:block;width:100%;height:auto;max-height:58vh;object-fit:cover;object-position:50% 40%}
+.versus .bill{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);padding-top:clamp(20px,2.4vw,34px)}.versus .bill p{margin-bottom:16px}.versus .bill .small{margin:12px 0 0}
+.go.gold{background:linear-gradient(#ffe9ae,#efbf62);color:#1b1405}.go.gold:hover{background:#fff0c4}
+.modes2{padding:clamp(40px,5vw,76px) 0 0}.modes2>h2{padding:0 max(4vw,18px) 26px}
+.mode{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;background:#0e1a2c}.mode>img{width:100%;height:clamp(300px,38vw,600px);object-fit:cover}.mode>div{padding:34px max(4vw,18px) 34px clamp(24px,4.4vw,72px)}.mode p{max-width:31em;font-size:18px;margin:0 0 12px}
+.mode.first{background:#0b2a4c}.mode.first>img{height:auto;aspect-ratio:1/1;max-height:720px;object-position:50% 100%}
+.mode:last-of-type{background:#22402f;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.mode:last-of-type>img{order:2}.mode:last-of-type>div{padding:34px clamp(24px,4.4vw,72px) 34px max(4vw,18px)}
+.pieces{display:block;width:min(100%,470px);height:auto;margin-top:22px}
+.online{padding:26px max(4vw,18px);margin:0;font-size:18px;color:#ffe3a2}
+.trailer2{padding:clamp(34px,5vw,70px) max(4vw,18px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:clamp(20px,4vw,64px);align-items:center}.trailer2 video{width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.last{padding:clamp(44px,6vw,90px) max(4vw,18px);background:linear-gradient(90deg,#8f1f38,#431238 60%,#0b1a3a)}.last .go{margin:24px 0 14px}
+.route .enroute-ad-slot{margin:0 auto;padding:26px 18px;border:0;max-width:1100px}
+.route .foot{max-width:none;border:0;font-size:15px;letter-spacing:0;text-transform:none}
+@media(max-width:760px){
+ .bill,.versus .bill,.yokai .card.yk .bill,.program,.ride,.mode,.mode:last-of-type,.trailer2,.how dl{grid-template-columns:minmax(0,1fr)}
+ .bill .act{flex-direction:row}.bill .act span{flex:1 1 100%}
+ .mode:last-of-type>img{order:0}.mode>div,.mode:last-of-type>div,.ride .say2{padding:24px 18px 32px}.mode>img{height:auto}
+ .places figure,.places figure.wide{grid-column:1/-1}.places .wide,.places .tall,.places figure:not(.wide):not(.tall){height:auto;aspect-ratio:16/11}
+ .card.yk .film video{aspect-ratio:16/9;object-position:50% 50%}
+ .shots{padding:0}.shots img{width:100%}.shots img+img{position:static;width:100%;margin-top:14px}
+ .versus img{max-height:none}
+}

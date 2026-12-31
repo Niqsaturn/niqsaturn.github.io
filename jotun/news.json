@@ -1,4 +1,5 @@
 [
+ {"date":"2026-12-31","game":"Jotun","title":"Jotun for Windows","text":"The library is ready. It installs Yokai-SI, checks its files and opens En-Route in your browser."},
  {"date":"2026-12-30","game":"Yokai-SI","title":"The Windows client is here","text":"Every update now arrives through its own patcher, and it can repair your installation."},
  {"date":"2026-12-30","game":"Yokai-SI","title":"Demon combat reworked","text":"Attacks from 23 kinds of demon now flow from wind-up to impact without a break."},
  {"date":"2026-12-30","game":"Yokai-SI","title":"New finisher added","text":"A single draw cut under the evening moon is a new way to end a fight."},

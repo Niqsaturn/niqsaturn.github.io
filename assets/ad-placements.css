@@ -47,3 +47,12 @@
 .sponsor-card.rail{flex-direction:column;justify-content:center;width:160px;min-height:300px;text-align:center}
 
 @media(max-width:650px){.enroute-ad-consent{flex-direction:column;align-items:stretch;max-height:75vh;overflow:auto}.enroute-consent-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.enroute-ad-consent button{white-space:normal;min-width:0;padding:8px 4px}.sponsor-card{flex-wrap:wrap}}
+
+/* The cookie notice is one low line at the lower edge of the game pages. It never covers a button of the first screen. */
+.jotun .enroute-ad-consent,.yokai .enroute-ad-consent,.launch-home .enroute-ad-consent{position:fixed;inset:auto 0 0;z-index:8;width:100%;max-width:none;margin:0;padding:8px max(4vw,18px);border:0;border-top:1px solid #ffffff2e;border-radius:0;background:#0b1626f2}
+.enroute-ad-consent p{margin:0}
+.network-ad{margin:0 auto;max-width:728px}.network-ad.native{max-width:900px}
+.network-ad.native [class*="__title"]{color:#e8eef8!important}
+@media(max-width:650px){.jotun .enroute-ad-consent,.yokai .enroute-ad-consent,.launch-home .enroute-ad-consent{flex-direction:row;align-items:center;padding:8px 14px;gap:10px;font-size:13px}.jotun .enroute-consent-actions,.yokai .enroute-consent-actions,.launch-home .enroute-consent-actions{display:flex;flex-wrap:nowrap}.enroute-ad-consent button{min-width:52px;padding:8px 10px!important}}
+.yokai .sponsor-card{background:#3a0d10;border-color:#ffd89466}.yokai .sponsor-card span{background:#ffd894;color:#2a0b08}
+.route .sponsor-card{background:#1c0c3a;border-color:#efbf6266}.route .sponsor-card span{background:#efbf62;color:#1b1405}
