@@ -1,5 +1,5 @@
 /* En-Route public web placements, never loaded in the native game or credential pages.
- * Publisher-supplied display units for niqsaturn.github.io only.
+ * Adsterra approved one unit for niqsaturn.github.io, the Native Banner. It may stand once on a page; every other place shows our own ads.
  * Free visitors always see ads; only Royal Pass removes them. Visitors choose about cookies, not about ads.
  * Where the law wants a yes first (Europe, Brazil, Canada, Korea and a few more), Adsterra waits for it.
  * Elsewhere it runs at once, says so, and can be turned off. A browser privacy signal always counts as no.
@@ -23,27 +23,12 @@
  const PAGES=new Set(['/','/index.html','/en-route/','/en-route/index.html','/yokai-si/','/yokai-si/index.html']);
  function isHome(){return PAGES.has(location.pathname);}
  function isOverview(){return location.pathname==='/forum/'&&!location.search&&!!document.querySelector('.forum-category-grid');}
- const SMARTLINK='https://ardance.org/4/96690547e7ef91f0eae1db7477059bde';
- let sponsorLink=null;
- function setSponsorVisible(visible){
-  if(!sponsorLink)return;
-  sponsorLink.hidden=!visible;
-  if(visible)sponsorLink.href=SMARTLINK;
-  else sponsorLink.removeAttribute('href');
- }
  function addConsentControls(){
   if(!isHome()&&!location.pathname.startsWith('/forum/'))return;
   const footer=document.querySelector('footer');
   if(!footer)return;
   const toggle=document.createElement('button');toggle.type='button';toggle.className='enroute-privacy-toggle';toggle.textContent='Ad cookies';
   footer.append(toggle);
-  if(isHome()){
-   sponsorLink=document.createElement('a');sponsorLink.className='enroute-sponsor-link';sponsorLink.hidden=true;
-   sponsorLink.textContent='Advertisement · Sponsored offer (external site)';
-   sponsorLink.target='_blank';sponsorLink.rel='sponsored noopener noreferrer';
-   sponsorLink.addEventListener('click',e=>{if(permission!==true||!isHome())e.preventDefault();});
-   footer.append(sponsorLink);
-  }
   const panel=document.createElement('section');panel.className='enroute-ad-consent';panel.hidden=true;panel.setAttribute('aria-label','Ad cookies');
   panel.innerHTML='<p><strong>Ads keep this free.</strong> '+(askFirst?'May Adsterra use cookies for them?':'Adsterra may use cookies for them.')+' <a href="/privacy.html#ads">Privacy</a></p><div class="enroute-consent-actions"><button type="button" data-ad-choice="allow">'+(askFirst?'Allow cookies':'OK')+'</button><button type="button" data-ad-choice="deny">No ad cookies</button></div>';
   const main=document.querySelector('main');
@@ -60,23 +45,11 @@
   if(permission===true&&!signalled()&&choice()===null)panel.hidden=false;
   return panel;
  }
- const CLASSIC='https://bellnewyork.org/22/';
  const NATIVE='https://bellnewyork.org/21/be1a8a1c143387189d74d1320ee44168';
  const NATIVE_CONTAINER='container-be1a8a1c143387189d74d1320ee44168';
  const UNITS=Object.freeze({
-  'home-native-banner':{native:true,width:Math.min(728,innerWidth-30),height:200},
-  'home-after-trailer':{
-   desktop:{key:'a0261380ef2e82bd8c4b5a434343b60e',width:468,height:60},
-   mobile:{key:'4865dab6a42861a675c208bd9ca29990',width:320,height:50}},
-  'home-after-download':{
-   desktop:{key:'0110caa50cdb0e60674a5e3e367fd539',width:300,height:250},
-   mobile:{key:'0110caa50cdb0e60674a5e3e367fd539',width:300,height:250}},
-  'home-rail-300':{desktopOnly:true,desktop:{key:'055cf75d0cca3b64fcc9a8e4f45e3d9b',width:160,height:300}},
-  'home-rail-600':{desktopOnly:true,desktop:{key:'6671778357e4f203e4ff702410873e1d',width:160,height:600}},
-  'forum-above-categories':{
-   desktop:{key:'0110caa50cdb0e60674a5e3e367fd539',width:300,height:250},
-   mobile:{key:'0110caa50cdb0e60674a5e3e367fd539',width:300,height:250}},
-  'forum-below-categories':{native:true,width:Math.min(728,innerWidth-30),height:260}
+  'home-native-banner':{native:true},'home-after-trailer':{},'home-after-download':{},'home-rail-300':{desktopOnly:true},'home-rail-600':{desktopOnly:true},
+  'forum-above-categories':{},'forum-below-categories':{native:true}
  });
  let permission=null;
  let statusPromise=null;
@@ -104,7 +77,7 @@
  }
  function allZones(){return [...document.querySelectorAll('[data-adsterra-zone]')];}
  function reset(){allZones().forEach(el=>{el.hidden=true;el.dataset.adsterraReady='false';});}
- /** Our own ads, taking turns with the labelled Adsterra link, wherever the network may not or cannot show one. */
+ /** Our own ads, taking turns, wherever the network may not or cannot show one. */
  const OWN=Object.freeze([
   ['refrax-g','Refrax G: Explore the unseen Earth.','https://github.com/Niqsaturn/RefraxG'],
   ['earth-blueprint','Niqsaturn / Blueprint: Build your own observatory.','https://niqsaturn.gumroad.com/l/earth-wave-blueprint'],
@@ -117,18 +90,12 @@
  function fill(box){
   const mount=box.querySelector('[data-adsterra-mount]');if(!mount||permission!==true)return false;
   if(mount.querySelector('.stand-in'))return true;
-  const rail=box.dataset.adsterraZone.startsWith('home-rail-');
-  box.hidden=false;const room=placementWidth(box),tall=box.dataset.adsterraZone==='home-after-download'||box.dataset.adsterraZone==='forum-above-categories';
-  const size=rail?null:OWN_SIZES.find(([w,h])=>w<=room&&(tall?h===250:h<=90));
-  const link=document.createElement('a');link.target='_blank';
-  if(size&&(tall||turn%3!==2)){
-   const [id,text,page]=OWN[turn++%OWN.length],img=document.createElement('img');
-   img.src='/assets/own-ads/'+id+'-'+size[0]+'x'+size[1]+'.webp';img.width=size[0];img.height=size[1];img.alt=text;
-   link.className='own-ad';link.rel='noopener noreferrer';link.href=page+'?'+new URLSearchParams({utm_source:location.pathname.startsWith('/en-route/')?'en-route':location.pathname.startsWith('/yokai-si/')?'yokai-si':'jotun',utm_medium:'display',utm_campaign:id});link.append(img);
-  }else{
-   turn++;link.className='sponsor-card'+(rail?' rail':'');link.rel='sponsored noopener noreferrer';link.referrerPolicy='strict-origin-when-cross-origin';link.href=SMARTLINK;
-   const b=document.createElement('b'),i=document.createElement('span');b.textContent='Sponsored offer';i.textContent='View offer';link.append(b,i);
-  }
+  box.hidden=false;const room=placementWidth(box),zone=box.dataset.adsterraZone,tall=zone==='home-after-download'||zone==='forum-above-categories';
+  // a narrow phone gets the smallest strip, scaled down to fit
+  const size=OWN_SIZES.find(([w,h])=>w<=room&&(tall?h===250:h<=90))??OWN_SIZES.at(-1);
+  const link=document.createElement('a'),[id,text,page]=OWN[turn++%OWN.length],img=document.createElement('img');link.target='_blank';
+  img.src='/assets/own-ads/'+id+'-'+size[0]+'x'+size[1]+'.webp';img.width=size[0];img.height=size[1];img.alt=text;
+  link.className='own-ad';link.rel='noopener noreferrer';link.href=page+'?'+new URLSearchParams({utm_source:location.pathname.startsWith('/en-route/')?'en-route':location.pathname.startsWith('/yokai-si/')?'yokai-si':'jotun',utm_medium:'display',utm_campaign:id});link.append(img);
   link.classList.add('stand-in');mount.append(link);box.dataset.adsterraReady='true';box.dataset.adsterraState='own';return true;
  }
  async function mayShowAds(){
@@ -200,16 +167,6 @@
   const padding=s=>(parseFloat(s.paddingLeft)||0)+(parseFloat(s.paddingRight)||0);
   return Math.min(parent.clientWidth-padding(parentStyle),parseFloat(slotStyle.maxWidth)||Infinity)-padding(slotStyle);
  }
- // Fixed sizes stand directly in the page, as the publisher terms ask. They share one global options object, so one after the other.
- let line=Promise.resolve();
- function mountClassic(box,unit,epoch){
-  const mount=box.querySelector('[data-adsterra-mount]');
-  if(!mount||unit.width>placementWidth(box))return false;
-  const area=document.createElement('div');area.className='network-ad';area.style.maxWidth=unit.width+'px';mount.prepend(area);
-  const started=line.then(()=>epoch===visibilityEpoch?vendor(area,CLASSIC+unit.key,()=>{window.atOptions={key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}};}):undefined);
-  line=started.catch(()=>{});
-  return takeOver(box,area,started,epoch);
- }
  function mountNative(box,epoch){
   const mount=box.querySelector('[data-adsterra-mount]');if(!mount)return false;
   const area=document.createElement('div'),container=document.createElement('div');area.className='network-ad native';container.id=NATIVE_CONTAINER;
@@ -237,7 +194,6 @@
    return false;
   }
   if(!routeAllowed())return false;
-  setSponsorVisible(!onlyForum&&isHome());
   const zones=allZones().filter(eligible);
   for(const box of zones){
    if(!routeAllowed())return false;
@@ -245,18 +201,8 @@
    const unit=UNITS[box.dataset.adsterraZone];
    if(!unit||(unit.desktopOnly&&innerWidth<1200)||!nearPlacement(box,onlyForum))continue;
    fill(box);if(!hasConsent())continue;
-   if(unit.native){
-    if(!onlyForum&&box.dataset.adsterraZone!=='home-native-banner'||document.getElementById(NATIVE_CONTAINER))continue;
-    void mountNative(box,epoch);
-    if(!routeAllowed())return false;
-    continue;
-   }
-   const preferred=innerWidth<720?unit.mobile:unit.desktop;
-   const size=preferred&&preferred.width<=placementWidth(box)?preferred:unit.mobile&&unit.mobile.width<=placementWidth(box)?unit.mobile:null;
-   if(size){
-    void mountClassic(box,size,epoch);
-    if(!routeAllowed())return false;
-   }
+   if(!unit.native||!onlyForum&&box.dataset.adsterraZone!=='home-native-banner'||document.getElementById(NATIVE_CONTAINER))continue;
+   void mountNative(box,epoch);
   }
   return true;
   }finally{if(mountingEpoch===epoch){mountingEpoch=null;if(placementPending){placementPending=false;queueMicrotask(()=>{if(permission===true&&(isHome()||isOverview()))void show(isOverview());});}}}
@@ -265,7 +211,7 @@
   hideAdsterra();
  }
  function hideAdsterra(){
-  visibilityEpoch++;placementPending=false;setSponsorVisible(false);
+  visibilityEpoch++;placementPending=false;
   allZones().forEach(box=>{
    box.hidden=true;
    box.dataset.adsterraReady='false';

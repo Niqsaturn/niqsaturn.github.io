@@ -62,3 +62,7 @@ A member can visit `account/ad-free.html` to verify their existing game account.
 3. Review Adsterra creative quality, redirects, cookie/consent obligations and publisher dashboard revenue statistics. Test real creative fill as an ordinary human visitor; do not generate synthetic impressions or clicks.
 4. Verify account service startup/recovery (currently Companion `autostart:false`), recurring backups, and public billing readiness.
 5. Obtain any Adsterra-required `ads.txt` seller record directly from the publisher dashboard. Do not invent an authorization line.
+
+## State on 31 December 2026
+
+The publisher panel lists one active unit for niqsaturn.github.io: **Native Banner** (`be1a8a1c143387189d74d1320ee44168`). Popunder, Social Bar, Smartlink and all fixed-size banners are inactive there, so their codes were removed from the pages and from Jotun. The native block may stand once per page; every other place shows our own ads. A fixed size can come back once the panel shows it as active.
