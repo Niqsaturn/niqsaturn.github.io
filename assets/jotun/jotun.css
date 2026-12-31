@@ -12,7 +12,7 @@ h2{font:600 clamp(30px,3.6vw,46px)/1.08 "Segoe UI Variable Display","Segoe UI","
 .top nav{display:flex;gap:clamp(14px,2.4vw,34px)}
 .top nav a{text-decoration:none;padding:10px 0;font-weight:500;text-shadow:0 1px 6px #000a}.top nav a:hover{text-decoration:underline;text-underline-offset:6px}
 .hero{position:relative;overflow:hidden;background:#0a1624}
-.hero picture img{width:100%;height:min(100vh,56vw);min-height:560px;object-fit:cover;object-position:72% 50%}
+.hero picture img{width:100%;height:min(calc(100vh - 220px),56vw);min-height:480px;object-fit:cover;object-position:72% 50%}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(#0a162400,#0a1624);pointer-events:none}
 .say{position:absolute;z-index:2;left:max(4vw,18px);top:50%;transform:translateY(-54%);width:min(500px,44vw)}
 .hero h1 svg{display:block;width:min(100%,440px);height:auto;filter:drop-shadow(0 3px 0 #0b2233) drop-shadow(0 0 22px #6fc4dd55)}
@@ -39,10 +39,10 @@ h2{font:600 clamp(30px,3.6vw,46px)/1.08 "Segoe UI Variable Display","Segoe UI","
 .yokai{background:#170608;color:#f3e2c8}
 .yokai .word svg{opacity:.92}
 .moon{position:relative;overflow:hidden}
-.moon>img{width:100%;height:min(92vh,60vw);min-height:600px;object-fit:cover;object-position:62% 62%}
+.moon>img{width:100%;height:min(calc(100vh - 220px),60vw);min-height:500px;object-fit:cover;object-position:62% 62%}
 .moon::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#170608ee 0,#170608a6 34%,#17060800 62%),linear-gradient(#17060800 78%,#170608);pointer-events:none}
-.moon .say{width:min(460px,46vw)}
-.moon h1{font:400 clamp(56px,7.4vw,108px)/1.05 "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;letter-spacing:.05em;white-space:nowrap;color:#0000;background:linear-gradient(180deg,#fffdf1 18%,#ffe2a6 52%,#d79a58 84%);-webkit-background-clip:text;background-clip:text}
+.moon .say{width:min(460px,46vw);transform:translateY(-46%)}
+.moon h1{font:400 clamp(56px,min(7.4vw,12.5vh),108px)/1.05 "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;letter-spacing:.05em;white-space:nowrap;color:#0000;background:linear-gradient(180deg,#fffdf1 18%,#ffe2a6 52%,#d79a58 84%);-webkit-background-clip:text;background-clip:text}
 .moon .beta{display:inline-block;margin:10px 0 18px;padding:5px 16px;background:#f2b84b;color:#2a0b08;font-weight:700;font-size:18px}
 .moon p{font-size:19px}.moon .small{font-size:15px;color:#e2c8a4;margin-top:12px}
 .go.big{margin-top:24px;min-height:60px;padding:14px 32px;font-size:20px;background:#d62a2a;color:#fff}.go.big:hover{background:#ee3d38}
