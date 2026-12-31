@@ -12,7 +12,10 @@
  const API=window.EnRouteApiRoot||'https://en-route.ringtail-anoles.ts.net:8443/enroute-account/api';
  const KEY='enroute-ad-free-receipt-v1';
  const DISPLAY='enroute-account-display-v1';
- function clearInvalidReceipt(){try{localStorage.removeItem(KEY);if(!(Number(localStorage.getItem('enroute-web-session-until-v1'))>Date.now()))localStorage.removeItem(DISPLAY);}catch{}window.dispatchEvent(new Event('enroute-account-display-changed'));}
+ // The last answer of the account service. While the service is out of reach, only a member it last called ad-free stays without ads.
+ const LAST='enroute-ad-free-last-v1';
+ const lastSaidFree=()=>{try{return localStorage.getItem(LAST)==='1';}catch{return false;}};
+ function clearInvalidReceipt(){try{localStorage.removeItem(KEY);localStorage.removeItem(LAST);if(!(Number(localStorage.getItem('enroute-web-session-until-v1'))>Date.now()))localStorage.removeItem(DISPLAY);}catch{}window.dispatchEvent(new Event('enroute-account-display-changed'));}
  const CONSENT_KEY='enroute-ads-consent-v1';
  // Where to ask first is told by the clock of the device; nothing is looked up and nothing is sent. An unknown clock is asked.
  const ASK_FIRST=/^(Europe|Arctic|Brazil|Canada)\/|^Atlantic\/(Azores|Canary|Fa(e)?roe|Madeira|Reykjavik)$|^Asia\/(Nicosia|Famagusta|Seoul|Istanbul)$|^Indian\/(Reunion|Mayotte)$|^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Belem|Cuiaba|Campo_Grande|Maceio|Araguaina|Porto_Velho|Boa_Vista|Rio_Branco|Noronha|Santarem|Eirunepe|Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Iqaluit|Whitehorse|Yellowknife|Thunder_Bay|Nipigon|Rainy_River|Cayenne|Guadeloupe|Martinique|Marigot|St_Barthelemy|Miquelon)$/;
@@ -113,19 +116,20 @@
     referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({receipt}),signal:AbortSignal.timeout(7000)
    });
-   if(!response.ok)return false; // If the service is unavailable, do not accidentally display ads to a member.
+   if(!response.ok)return !lastSaidFree();
    const result=await response.json();
-   if(result.adFree!==true&&result.adFree!==false)return false;
+   if(result.adFree!==true&&result.adFree!==false)return !lastSaidFree();
    // Keep the opaque ad-only browser proof for free AND paid accounts.
    // Never overwrite a different login or sign-out that occurred during fetch.
    if(localStorage.getItem(KEY)!==receipt)return false;
+   try{localStorage.setItem(LAST,result.adFree?'1':'0');}catch{}
    if(typeof result.receipt==='string'&&/^v2\.[A-Za-z0-9_-]{70}$/.test(result.receipt)){
     if(result.receipt!==receipt)localStorage.setItem(KEY,result.receipt);
    }else if(result.adFree===false){
     clearInvalidReceipt();
    }
    return result.adFree===false;
-  }catch{return false;}
+  }catch{return !lastSaidFree();}
  }
  function ensurePermission(force=false){
   if(checkInFlight)return statusPromise;
