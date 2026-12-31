@@ -38,3 +38,12 @@
 .enroute-ad-delivery-notice{box-sizing:border-box;max-width:1100px;width:calc(100% - 32px);margin:12px auto 0;padding:10px 14px;border:1px solid rgba(201,217,250,.22);border-radius:8px;color:#b6c5db;font:13px/1.5 system-ui;text-align:center}.enroute-ad-delivery-notice[hidden]{display:none!important}
 
 .enroute-sponsor-link{font:12px/1.5 system-ui;text-decoration:underline;color:#a9bdd6;overflow-wrap:anywhere}.enroute-sponsor-link[hidden]{display:none!important}
+
+/* Our own ads and the labelled sponsor card share the places a network leaves empty. */
+.own-ad{display:block;width:max-content;max-width:100%;margin:0 auto}.own-ad img{display:block;max-width:100%;height:auto}
+.sponsor-card{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:728px;min-height:72px;margin:0 auto;padding:14px 20px;border:1px solid #7186a4;border-radius:8px;background:linear-gradient(100deg,#1c3350,#122338);color:#f0f5fb;font:16px/1.35 system-ui,sans-serif;text-decoration:none}
+.sponsor-card b{font-weight:600}.sponsor-card span{padding:9px 15px;border-radius:6px;background:#d9ecf6;color:#0d1c2c;font-weight:600;white-space:nowrap}
+.sponsor-card:hover{border-color:#d9ecf6}.sponsor-card:focus-visible,.own-ad:focus-visible{outline:3px solid #f1d087;outline-offset:3px}
+.sponsor-card.rail{flex-direction:column;justify-content:center;width:160px;min-height:300px;text-align:center}
+
+@media(max-width:650px){.enroute-ad-consent{flex-direction:column;align-items:stretch;max-height:75vh;overflow:auto}.enroute-consent-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.enroute-ad-consent button{white-space:normal;min-width:0;padding:8px 4px}.sponsor-card{flex-wrap:wrap}}

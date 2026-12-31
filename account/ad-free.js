@@ -7,7 +7,7 @@
  const button=document.querySelector('#member-check');
  const username=document.querySelector('#member-username');
  const password=document.querySelector('#member-password');
- const returnTo=new URLSearchParams(location.search).get('return')==='/forum/'?'/forum/':'/';
+ const returnTo=new URLSearchParams(location.search).get('return')==='/forum/'?'/forum/':'/en-route/';
  const status=text=>{result.textContent=text;};
  async function json(url,options){
   const response=await fetch(API+(url.startsWith('/api/')?url.slice(4):url),{credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000),...options});

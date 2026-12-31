@@ -1,6 +1,8 @@
 /* En-Route public web placements, never loaded in the native game or credential pages.
  * Publisher-supplied display units for niqsaturn.github.io only.
- * Optional labeled Smartlink, no automatic popunders, social bar, autoplay or interstitials.
+ * Free visitors always see ads; only Royal Pass removes them. Visitors choose about cookies, not about ads:
+ * without cookies (or with a browser privacy signal) and where the network has nothing, our own ads and a
+ * plain labelled Adsterra link fill the place. No automatic popunders, social bar, autoplay or interstitials.
  */
 (() => {
  'use strict';
@@ -12,30 +14,32 @@
  function clearInvalidReceipt(){try{localStorage.removeItem(KEY);if(!(Number(localStorage.getItem('enroute-web-session-until-v1'))>Date.now()))localStorage.removeItem(DISPLAY);}catch{}window.dispatchEvent(new Event('enroute-account-display-changed'));}
  const CONSENT_KEY='enroute-ads-consent-v1';
  function hasConsent(){try{return navigator.globalPrivacyControl!==true&&localStorage.getItem(CONSENT_KEY)==='allow';}catch{return false;}}
- function isHome(){return location.pathname==='/'||location.pathname==='/index.html';}
+ const PAGES=new Set(['/','/index.html','/en-route/','/en-route/index.html','/yokai-si/','/yokai-si/index.html']);
+ function isHome(){return PAGES.has(location.pathname);}
  function isOverview(){return location.pathname==='/forum/'&&!location.search&&!!document.querySelector('.forum-category-grid');}
+ const SMARTLINK='https://ardance.org/4/96690547e7ef91f0eae1db7477059bde';
  let sponsorLink=null;
  function setSponsorVisible(visible){
   if(!sponsorLink)return;
   sponsorLink.hidden=!visible;
-  if(visible)sponsorLink.href='https://ardance.org/4/96690547e7ef91f0eae1db7477059bde';
+  if(visible)sponsorLink.href=SMARTLINK;
   else sponsorLink.removeAttribute('href');
  }
  function addConsentControls(){
   if(!isHome()&&!location.pathname.startsWith('/forum/'))return;
   const footer=document.querySelector('footer');
   if(!footer)return;
-  const toggle=document.createElement('button');toggle.type='button';toggle.className='enroute-privacy-toggle';toggle.textContent='PRIVACY SETTINGS';
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='enroute-privacy-toggle';toggle.textContent='AD COOKIES';
   footer.append(toggle);
   if(isHome()){
    sponsorLink=document.createElement('a');sponsorLink.className='enroute-sponsor-link';sponsorLink.hidden=true;
    sponsorLink.textContent='Advertisement · Sponsored offer (external site)';
    sponsorLink.target='_blank';sponsorLink.rel='sponsored noopener noreferrer';
-   sponsorLink.addEventListener('click',e=>{if(permission!==true||!hasConsent()||!isHome())e.preventDefault();});
+   sponsorLink.addEventListener('click',e=>{if(permission!==true||!isHome())e.preventDefault();});
    footer.append(sponsorLink);
   }
-  const panel=document.createElement('section');panel.className='enroute-ad-consent';panel.hidden=true;panel.setAttribute('aria-label','Advertising privacy');
-  panel.innerHTML='<div><strong>Advertising privacy</strong><p>Free play is supported by advertising. Allow Adsterra advertising cookies or continue without them. Royal Pass members remain ad-free. <a href="/privacy.html">Privacy policy</a></p></div><div class="enroute-consent-actions"><button type="button" data-ad-choice="allow">Allow ads</button><button type="button" data-ad-choice="deny">Decline</button></div>';
+  const panel=document.createElement('section');panel.className='enroute-ad-consent';panel.hidden=true;panel.setAttribute('aria-label','Ad cookies');
+  panel.innerHTML='<div><strong>Ads keep our games free</strong><p>May our advertising partner Adsterra use cookies for them? You will see ads either way. <a href="/privacy.html">Privacy policy</a></p></div><div class="enroute-consent-actions"><button type="button" data-ad-choice="allow">Allow cookies</button><button type="button" data-ad-choice="deny">Ads without cookies</button></div>';
   const main=document.querySelector('main');
   if(main)main.before(panel);else footer.before(panel);
   const open=()=>{panel.hidden=false;panel.scrollIntoView({block:'nearest'});panel.querySelector('button')?.focus({preventScroll:true});};
@@ -79,7 +83,7 @@
  const lazyReady=new Set(),lazyObservers=new Map();
  function nearPlacement(box,onlyForum){
   const name=box.dataset.adsterraZone;
-  const anchor=document.querySelector('[data-ad-lazy-anchor="'+name+'"]')||(name.startsWith('home-rail-')?document.querySelector('#trailer'):null);
+  const anchor=document.querySelector('[data-ad-lazy-anchor="'+name+'"]')||(name.startsWith('home-rail-')?document.querySelector('#trailer,[data-ad-rail-anchor]'):null);
   if(!anchor||lazyReady.has(name)||typeof IntersectionObserver!=='function')return true;
   if(!lazyObservers.has(name)){
    const observer=new IntersectionObserver(entries=>{
@@ -93,6 +97,32 @@
  }
  function allZones(){return [...document.querySelectorAll('[data-adsterra-zone]')];}
  function reset(){allZones().forEach(el=>{el.hidden=true;el.dataset.adsterraReady='false';});}
+ /** Our own ads, taking turns with the labelled Adsterra link, wherever the network may not or cannot show one. */
+ const OWN=Object.freeze([
+  ['refrax-g','Refrax G: Explore the unseen Earth.','https://github.com/Niqsaturn/RefraxG'],
+  ['earth-blueprint','Niqsaturn / Blueprint: Build your own observatory.','https://niqsaturn.gumroad.com/l/earth-wave-blueprint'],
+  ['earth-research','Niqsaturn / Research: Go deeper into wave physics.','https://niqsaturn.gumroad.com/l/earth-wave-research'],
+  ['game-assets','Niqsaturn / Game Assets: Give your worlds a life of their own.','https://niqsaturn.gumroad.com'],
+  ['app-dev','Niqsaturn / App Dev: Your idea deserves to exist.','https://niqsaturn.gumroad.com'],
+  ['game-dev','Niqsaturn / Game Dev: From first mechanic to final boss.','https://niqsaturn.gumroad.com']]);
+ const OWN_SIZES=[[300,600],[300,250],[728,90],[320,50]];
+ let turn=Math.floor(Math.random()*OWN.length);
+ function fill(box){
+  const mount=box.querySelector('[data-adsterra-mount]');if(!mount||permission!==true)return false;
+  const rail=box.dataset.adsterraZone.startsWith('home-rail-');
+  box.hidden=false;const room=placementWidth(box),tall=box.dataset.adsterraZone==='home-after-download'||box.dataset.adsterraZone==='forum-above-categories';
+  const size=rail?null:OWN_SIZES.find(([w,h])=>w<=room&&(tall?h===250:h<=90));
+  const link=document.createElement('a');link.target='_blank';mount.style.cssText='margin:0 auto;';
+  if(size&&(tall||turn%3!==2)){
+   const [id,text,page]=OWN[turn++%OWN.length],img=document.createElement('img');
+   img.src='/assets/own-ads/'+id+'-'+size[0]+'x'+size[1]+'.webp';img.width=size[0];img.height=size[1];img.alt=text;
+   link.className='own-ad';link.rel='noopener noreferrer';link.href=page+'?'+new URLSearchParams({utm_source:location.pathname.startsWith('/en-route/')?'en-route':location.pathname.startsWith('/yokai-si/')?'yokai-si':'jotun',utm_medium:'display',utm_campaign:id});link.append(img);
+  }else{
+   turn++;link.className='sponsor-card'+(rail?' rail':'');link.rel='sponsored noopener noreferrer';link.referrerPolicy='strict-origin-when-cross-origin';link.href=SMARTLINK;
+   const b=document.createElement('b'),i=document.createElement('span');b.textContent='Sponsored offer';i.textContent='View offer';link.append(b,i);
+  }
+  mount.replaceChildren(link);box.dataset.adsterraReady='true';box.dataset.adsterraState='own';return true;
+ }
  async function mayShowAds(){
   let receipt=null;
   try{receipt=localStorage.getItem(KEY);}catch{return true;}
@@ -152,8 +182,7 @@
     if(epoch!==visibilityEpoch){resolve(false);return;}
     box.dataset.adsterraReady=filled?'true':'false';
     box.dataset.adsterraState=filled?'filled':'no-fill';
-    box.hidden=!filled;
-    if(!filled)mount.replaceChildren();
+    if(!filled)fill(box);
     resolve(filled);
    }
    observer.observe(mount,{childList:true,subtree:true});
@@ -185,7 +214,7 @@
   const options=JSON.stringify({key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}});
   // Only constant publisher keys and numeric dimensions enter srcdoc.
   frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>'+
-   '<script>const report=()=>{if(document.querySelector("iframe,object,embed,img[src],video[src]"))parent.postMessage("enroute-ad-media-present","https://niqsaturn.github.io")};new MutationObserver(report).observe(document.body,{childList:true,subtree:true});<\/script>'+
+   '<script>const report=()=>{if(document.querySelector("iframe,object,embed,img[src],video[src]"))parent.postMessage("enroute-ad-media-present","'+location.origin+'")};new MutationObserver(report).observe(document.body,{childList:true,subtree:true});<\/script>'+
    '<script>atOptions='+options+';<\/script><script data-cfasync="false" src="'+CLASSIC+unit.key+'"><\/script>'+
    '<script>report();<\/script></body></html>';
   return new Promise(resolve=>{
@@ -193,8 +222,8 @@
    function finish(present){
     if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('message',onMessage);
     if(epoch!==visibilityEpoch){resolve(false);return;}
-    box.dataset.adsterraReady=present?'true':'false';box.dataset.adsterraState=present?'filled':'no-fill';box.hidden=!present;
-    if(!present)mount.replaceChildren();resolve(present);
+    box.dataset.adsterraReady=present?'true':'false';box.dataset.adsterraState=present?'filled':'no-fill';
+    if(!present)fill(box);resolve(present);
    }
    function onMessage(event){if(event.source===frame.contentWindow&&event.origin==='null'&&event.data==='enroute-ad-media-present')finish(true);}
    const timer=setTimeout(()=>finish(false),20000);
@@ -236,15 +265,15 @@
    return false;
   }
   if(!routeAllowed())return false;
-  if(!hasConsent())return false;
   setSponsorVisible(!onlyForum&&isHome());
   const zones=allZones().filter(eligible);
   for(const box of zones){
-   if(!routeAllowed()||!hasConsent())return false;
+   if(!routeAllowed())return false;
    if(box.dataset.adsterraReady==='true'){box.hidden=false;continue;}
    if(['loading','no-fill'].includes(box.dataset.adsterraState))continue;
    const unit=UNITS[box.dataset.adsterraZone];
    if(!unit||(unit.desktopOnly&&innerWidth<1200)||!nearPlacement(box,onlyForum))continue;
+   if(!hasConsent()){fill(box);continue;}
    if(unit.native){
     if(!onlyForum&&box.dataset.adsterraZone!=='home-native-banner')continue;
     void mountNative(box,epoch);
@@ -256,10 +285,10 @@
    if(size){
     void mountClassic(box,size,epoch);
     if(!routeAllowed())return false;
-   }
+   }else fill(box);
   }
   return true;
-  }finally{if(mountingEpoch===epoch){mountingEpoch=null;if(placementPending){placementPending=false;queueMicrotask(()=>{if(permission===true&&hasConsent()&&(isHome()||isOverview()))void show(isOverview());});}}}
+  }finally{if(mountingEpoch===epoch){mountingEpoch=null;if(placementPending){placementPending=false;queueMicrotask(()=>{if(permission===true&&(isHome()||isOverview()))void show(isOverview());});}}}
  }
  function hide(){
   hideAdsterra();
@@ -301,7 +330,7 @@
   }finally{refreshInFlight=false;if(refreshAgain){refreshAgain=false;void refreshEntitlement(true);}}
  }
  window.addEventListener('storage',event=>{
-  if(event.key===CONSENT_KEY){if(!hasConsent())hideAdsterra();else if(permission===true&&(isHome()||isOverview()))void show(isOverview());return;}
+  if(event.key===CONSENT_KEY){hideAdsterra();if(permission===true&&(isHome()||isOverview()))void show(isOverview());return;}
   if(event.key===KEY||event.key===null){
    // Stop display and vendor callbacks until the new receipt is verified. Preserve false for paid-to-free transition detection.
    hide();permission=false;checkedAt=0;

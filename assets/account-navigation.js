@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const KEY='enroute-ad-free-receipt-v1',NAME='enroute-account-display-v1',UNTIL='enroute-web-session-until-v1';
- const signin=location.pathname.startsWith('/forum/')?'/?signin=1&return=%2Fforum%2F':'/?signin=1';
+ const signin=location.pathname.startsWith('/forum/')?'/en-route/?signin=1&return=%2Fforum%2F':'/en-route/?signin=1';
  function render(){
   const nav=document.querySelector('[data-account-controls]')||document.querySelector('.header nav');if(!nav||new URLSearchParams(location.search).get('signin')==='1')return;
   nav.querySelector('[data-enroute-account-nav]')?.remove();
@@ -14,7 +14,7 @@
    const actions=document.createElement('div');actions.className='enroute-account-actions';
    const profile=document.createElement('a');profile.href=signin;profile.textContent='Account';profile.title='Manage your account';
    const exit=document.createElement('button');exit.type='button';exit.textContent='Sign out';
-   exit.addEventListener('click',()=>{if(Number(until)>Date.now()){location.assign(signin+'&logout=1');return;}try{localStorage.removeItem(NAME);localStorage.removeItem(KEY);localStorage.removeItem(UNTIL);}catch{}location.assign(location.pathname.startsWith('/forum/')?'/forum/':'/');});
+   exit.addEventListener('click',()=>{if(Number(until)>Date.now()){location.assign(signin+'&logout=1');return;}try{localStorage.removeItem(NAME);localStorage.removeItem(KEY);localStorage.removeItem(UNTIL);}catch{}location.assign(location.pathname.startsWith('/forum/')?'/forum/':'/en-route/');});
    actions.append(profile,exit);menu.append(label,actions);account.append(menu);
   }else{
    const link=document.createElement('a');link.href=signin;link.textContent='Sign in';if(nav.hasAttribute('data-account-controls')){link.setAttribute('aria-expanded','false');}account.append(link);
