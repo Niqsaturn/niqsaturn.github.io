@@ -73,7 +73,7 @@ h2{font:600 clamp(30px,3.6vw,46px)/1.08 "Segoe UI Variable Display","Segoe UI","
 .film-stop{position:absolute;right:max(1.4vw,10px);top:max(1.4vw,10px);min-height:40px;padding:8px 14px;border:0;background:#05070cb8;color:#fff;font:500 14px/1.2 "Segoe UI",sans-serif;cursor:pointer;opacity:.75}.film-stop:hover,.film-stop:focus-visible{opacity:1}
 .bill{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;align-items:center;gap:18px clamp(24px,4vw,70px);padding:clamp(24px,3vw,42px) max(4vw,18px) clamp(30px,3.6vw,52px)}
 .bill h2{font-size:clamp(32px,4vw,54px)}.bill p{max-width:36em;font-size:18px}.bill .act{flex-direction:column;align-items:stretch;gap:10px}.bill .act .go{justify-content:center}.bill .act span{font-size:14px;opacity:.85;text-align:center}
-.card.yk{background:linear-gradient(#0b1230,#3a0d10 70%,#260709)}.card.yk .film video{max-height:74vh;aspect-ratio:8/3}
+.card.yk{background:linear-gradient(#0b1230,#3a0d10 70%,#260709)}.card.yk .film video,.card.yk .film img{max-height:74vh;aspect-ratio:8/3}
 .card.yk h2{font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;color:#ffeccb}
 .card.er{background:linear-gradient(100deg,#0b2348,#1c0c3a 62%,#35104a)}.card.er .film img{max-height:78vh;object-position:50% 40%}
 .card.er h2{color:#fff0c8}
@@ -121,7 +121,7 @@ details{max-width:46em;overflow-wrap:anywhere}summary{cursor:pointer;min-height:
  .bill .act{flex-direction:row}.bill .act span{flex:1 1 100%}
  .mode:last-of-type>img{order:0}.mode>div,.mode:last-of-type>div,.ride .say2{padding:24px 18px 32px}.mode>img{height:auto}
  .places figure,.places figure.wide{grid-column:1/-1}.places .wide,.places .tall,.places figure:not(.wide):not(.tall){height:auto;aspect-ratio:16/11}
- .card.yk .film video{aspect-ratio:16/9;object-position:50% 50%}
+ .card.yk .film video,.card.yk .film img{aspect-ratio:16/9;object-position:50% 50%}
  .shots{padding:0}.shots img{width:100%}.shots img+img{position:static;width:100%;margin-top:14px}
  .versus img{max-height:none}
 }
