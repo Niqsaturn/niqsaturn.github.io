@@ -125,3 +125,5 @@ details{max-width:46em;overflow-wrap:anywhere}summary{cursor:pointer;min-height:
  .shots{padding:0}.shots img{width:100%}.shots img+img{position:static;width:100%;margin-top:14px}
  .versus img{max-height:none}
 }
+.go.big.ice{background:#33141a;color:#ffe6c4;box-shadow:inset 0 0 0 1px #d8b26a8c}.go.big.ice:hover{background:#4d1d25}
+.route .how{max-width:1240px}.route .how li,.route .how p,.route .how code{color:#c9dcf3}.route .how li b,.route .how summary{color:#ffe09a}.versus .go.ice{margin-top:10px}
